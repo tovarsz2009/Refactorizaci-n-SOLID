@@ -2,7 +2,6 @@ package parqueadero.servicio;
 
 import java.time.LocalDateTime;
 
-import parqueadero.modelo.Bicicleta;
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Registro;
@@ -10,7 +9,6 @@ import parqueadero.modelo.Vehiculo;
 import parqueadero.notificacion.NotificadorCorreo;
 import parqueadero.repositorio.RepositorioMemoria;
 
-/** Coordina las operaciones del parqueadero y delega tareas especializadas. */
 public class ParqueaderoService {
 
     private RepositorioMemoria repositorio = new RepositorioMemoria();
@@ -21,28 +19,8 @@ public class ParqueaderoService {
     private GeneradorReporteMensual generadorReporte = new GeneradorReporteMensual();
 
     public void registrarEntrada(Vehiculo vehiculo, Cliente cliente, LocalDateTime hora) {
-        String identificador;
-        if (vehiculo instanceof Bicicleta) {
-            identificador = ((Bicicleta) vehiculo).getCodigoFicha();
-        } else {
-            identificador = vehiculo.getPlaca();
-        }
-
-        int cupos;
-        switch (vehiculo.getTipo()) {
-            case "CARRO":
-                cupos = 2;
-                break;
-            case "MOTO":
-                cupos = 3;
-                break;
-            case "BICICLETA":
-                cupos = 5;
-                break;
-            default:
-                System.out.println("Tipo de vehiculo no soportado: " + vehiculo.getTipo());
-                return;
-        }
+        String identificador = vehiculo.getIdentificador();
+        int cupos = vehiculo.getCuposDisponibles();
 
         if (repositorio.contarActivosPorTipo(vehiculo.getTipo()) >= cupos) {
             System.out.println("No hay cupo para " + vehiculo.getTipo() + " (" + identificador + ")");
@@ -53,6 +31,7 @@ public class ParqueaderoService {
         Registro registro = new Registro();
         registro.identificador = identificador;
         registro.tipo = vehiculo.getTipo();
+        registro.tarifaPorHora = vehiculo.getTarifaPorHora();
         registro.cliente = cliente;
         registro.horaEntrada = hora;
         registro.activo = true;
@@ -71,7 +50,7 @@ public class ParqueaderoService {
 
         long horas = calculadoraTarifa.calcularHoras(registro.horaEntrada, hora);
         boolean mensualidad = registro.cliente instanceof ClienteMensualidad;
-        double valor = calculadoraTarifa.calcularValor(registro.tipo, horas, registro.cliente, mensualidad);
+        double valor = calculadoraTarifa.calcularValor(registro.tarifaPorHora, horas, registro.cliente, mensualidad);
         if (medioPago.equals("TARJETA")) {
             valor += valor * 0.03;
         }

@@ -17,4 +17,8 @@ public class Vehiculo {
     public String getTipo() {
         return tipo;
     }
+
+    public String getIdentificador() { return getPlaca(); }
+    public int getCuposDisponibles() { return 0; }
+    public double getTarifaPorHora() { return 0; }
 }

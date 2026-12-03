@@ -1,30 +1,27 @@
 package parqueadero.servicio;
 
 import java.util.Locale;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Function;
 
-/** Registra los recaudos por medio de pago y presenta el cierre de caja. */
 public class GestorCaja {
 
     private double totalEfectivo;
     private double totalTarjeta;
     private double totalNequi;
     private int consecutivoNequi = 1000;
+    private final Map<String, Function<Double, String>> pagos = new HashMap<>();
+
+    public GestorCaja() {
+        pagos.put("EFECTIVO", valor -> { totalEfectivo += valor; return ""; });
+        pagos.put("TARJETA", valor -> { totalTarjeta += valor; return ""; });
+        pagos.put("NEQUI", valor -> { consecutivoNequi++; totalNequi += valor; return "NEQUI-" + consecutivoNequi; });
+    }
 
     public String registrarPago(String medioPago, double valor) {
-        switch (medioPago) {
-            case "EFECTIVO":
-                totalEfectivo += valor;
-                return "";
-            case "TARJETA":
-                totalTarjeta += valor;
-                return "";
-            case "NEQUI":
-                consecutivoNequi++;
-                totalNequi += valor;
-                return "NEQUI-" + consecutivoNequi;
-            default:
-                return null;
-        }
+        Function<Double, String> pago = pagos.get(medioPago);
+        return pago == null ? null : pago.apply(valor);
     }
 
     public void cerrarCaja() {

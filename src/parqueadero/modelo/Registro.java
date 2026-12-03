@@ -10,6 +10,7 @@ public class Registro {
     public LocalDateTime horaEntrada;
     public LocalDateTime horaSalida;
     public double valor;
+    public double tarifaPorHora;
     public String medioPago;
     public boolean activo;
 }
