@@ -15,13 +15,9 @@
 Se realizará un cambio pequeño por etapa, compilando y verificando la salida después de cada una. En la Parte 2, cada etapa debe conservar exactamente la salida de `salida-esperada.txt`. Se guardará cada etapa en un commit con formato Conventional Commits.
 
 1. **SRP:** separar cálculo de tarifas, pagos y presentación de tiquetes/reportes del servicio coordinador.
-2. **OCP:** introducir contratos y estrategias para identificación, tarifa, cupo y medios de pago, evitando condicionales por tipo.
+2. **OCP:** introducir contratos y estrategias para i   dentificación, tarifa, cupo y medios de pago, evitando condicionales por tipo.
 3. **LSP:** corregir las abstracciones de vehículos y clientes para que ningún subtipo lance `UnsupportedOperationException` al cumplir su contrato.
 4. **ISP:** dividir las operaciones por capacidades y asignar a cada rol solo las interfaces que necesita.
 5. **DIP:** inyectar dependencias mediante abstracciones y construir las implementaciones concretas en `Main`.
 6. **Extensión de camioneta:** agregar el tipo con cupo 1 y tarifa de $5.000 por hora o fracción; actualizar el escenario y el reporte.
 7. **Extensión de Daviplata:** agregar el pago sin recargo, con referencia `DAVIPLATA-2001` y línea independiente en el cierre de caja.
-
-## Estado inicial
-
-El código base compila con Java 17 y, antes de la refactorización, la salida de `Main` coincide carácter por carácter con `salida-esperada.txt`. La ejecución de referencia se realizó antes de comenzar los cambios de código.
