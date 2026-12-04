@@ -4,13 +4,13 @@ import java.time.LocalDateTime;
 
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.Vehiculo;
-import parqueadero.servicio.ParqueaderoService;
+import parqueadero.servicio.ServicioParqueadero;
 
 public class Taquillero implements RegistroVehiculos {
 
-    private ParqueaderoService servicio;
+    private ServicioParqueadero servicio;
 
-    public Taquillero(String nombre, ParqueaderoService servicio) {
+    public Taquillero(String nombre, ServicioParqueadero servicio) {
         this.servicio = servicio;
     }
 

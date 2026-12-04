@@ -7,7 +7,7 @@ import parqueadero.modelo.Registro;
 import parqueadero.modelo.Vehiculo;
 
 /** Presenta los tiquetes de entrada y salida en consola. */
-public class ImpresorTiquetes {
+public class ImpresorTiquetes implements ImpresionTiquetes {
 
     public void imprimirEntrada(Vehiculo vehiculo, String identificador, Cliente cliente, java.time.LocalDateTime hora) {
         System.out.println("==============================");

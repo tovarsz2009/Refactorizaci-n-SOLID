@@ -1,12 +1,12 @@
 package parqueadero.roles;
 
-import parqueadero.servicio.ParqueaderoService;
+import parqueadero.servicio.ServicioParqueadero;
 
 public class Administrador implements CierreCaja, ReportesParqueadero, NotificacionesPromocionales {
 
-    private ParqueaderoService servicio;
+    private ServicioParqueadero servicio;
 
-    public Administrador(String nombre, ParqueaderoService servicio) {
+    public Administrador(String nombre, ServicioParqueadero servicio) {
         this.servicio = servicio;
     }
 

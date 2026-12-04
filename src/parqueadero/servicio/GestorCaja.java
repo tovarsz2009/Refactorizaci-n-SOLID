@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
-public class GestorCaja {
+public class GestorCaja implements GestionCaja {
 
     private double totalEfectivo;
     private double totalTarjeta;

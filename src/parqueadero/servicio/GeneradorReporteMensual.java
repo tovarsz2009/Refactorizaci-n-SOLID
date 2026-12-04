@@ -7,7 +7,7 @@ import java.util.Locale;
 
 import parqueadero.modelo.Registro;
 
-public class GeneradorReporteMensual {
+public class GeneradorReporteMensual implements ReporteMensual {
 
     public void generar(List<Registro> registros) {
         Map<String, Integer> cantidades = new HashMap<>();

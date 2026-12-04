@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import parqueadero.modelo.Cliente;
 
 
-public class CalculadoraTarifa {
+public class CalculadoraTarifa implements CalculadoraEstadias {
 
     public long calcularHoras(LocalDateTime entrada, LocalDateTime salida) {
         long minutos = Duration.between(entrada, salida).toMinutes();
