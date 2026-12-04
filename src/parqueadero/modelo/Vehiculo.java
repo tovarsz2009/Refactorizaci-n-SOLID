@@ -10,15 +10,11 @@ public class Vehiculo {
         this.tipo = tipo;
     }
 
-    public String getPlaca() {
-        return placa;
-    }
-
     public String getTipo() {
         return tipo;
     }
 
-    public String getIdentificador() { return getPlaca(); }
+    public String getIdentificador() { return placa; }
     public int getCuposDisponibles() { return 0; }
     public double getTarifaPorHora() { return 0; }
 }

@@ -3,7 +3,6 @@ package parqueadero.servicio;
 import java.time.LocalDateTime;
 
 import parqueadero.modelo.Cliente;
-import parqueadero.modelo.ClienteMensualidad;
 import parqueadero.modelo.Registro;
 import parqueadero.modelo.Vehiculo;
 import parqueadero.notificacion.NotificadorCorreo;
@@ -49,7 +48,7 @@ public class ParqueaderoService {
         }
 
         long horas = calculadoraTarifa.calcularHoras(registro.horaEntrada, hora);
-        boolean mensualidad = registro.cliente instanceof ClienteMensualidad;
+        boolean mensualidad = registro.cliente.isMensualidad();
         double valor = calculadoraTarifa.calcularValor(registro.tarifaPorHora, horas, registro.cliente, mensualidad);
         if (medioPago.equals("TARJETA")) {
             valor += valor * 0.03;

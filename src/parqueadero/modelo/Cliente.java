@@ -25,6 +25,10 @@ public class Cliente {
         return correo;
     }
 
+    public boolean isMensualidad() {
+        return false;
+    }
+
     public boolean isEstudiante() {
         return estudiante;
     }
