@@ -1,34 +1,34 @@
 # Refactorización SOLID del sistema de parqueadero
 
+El proyecto refactoriza el sistema de parqueadero conservando el comportamiento del escenario original y agrega camionetas y pagos por Daviplata.
+
 ## Parte 1. Análisis del código base
 
 | Principio | Clase y método | Problema identificado | Cambio futuro que se vuelve difícil |
 |---|---|---|---|
-| **SRP (Responsabilidad única)** | `ParqueaderoService`: `registrarEntrada`, `registrarSalida`, `cerrarCaja`, `generarReporteMensual`, `enviarCorreoPromocional` | La clase coordina el flujo y además decide cupos y tarifas, calcula cobros, procesa pagos, imprime tiquetes, notifica clientes y genera reportes. | Cambiar una tarifa, el formato del tiquete, la notificación o el reporte obliga a modificar una clase grande y aumenta el riesgo de afectar otras tareas. |
-| **OCP (Abierto/cerrado)** | `ParqueaderoService`: `registrarEntrada`, `registrarSalida`, `cerrarCaja`, `generarReporteMensual` | Los tipos de vehículo, tarifas, cupos y medios de pago se resuelven con `switch`, `if/else` y comparaciones de texto. | Agregar camionetas o Daviplata exige editar las decisiones existentes y también los acumuladores y reportes. |
-| **LSP (Sustitución de Liskov)** | `Bicicleta.getPlaca`; `ClienteMensualidad.pagar` | `Bicicleta` hereda de `Vehiculo` una operación de placa que no puede cumplir; `ClienteMensualidad` hereda `pagar` y lanza `UnsupportedOperationException`. | Usar esos subtipos donde se espera su tipo base puede fallar en ejecución, y agregar comportamientos a la jerarquía se vuelve frágil. |
-| **ISP (Segregación de interfaces)** | `OperacionesParqueadero`; implementaciones `Taquillero` y `Administrador` | La interfaz obliga a ambos roles a declarar operaciones que no les corresponden. Algunas lanzan `UnsupportedOperationException` y otras quedan vacías. | Cambiar una capacidad de administración puede obligar a modificar roles que no la usan y deja métodos inválidos o sin comportamiento. |
-| **DIP (Inversión de dependencias)** | `ParqueaderoService` (atributos e inicialización); `Main.main` | El servicio crea directamente `RepositorioMemoria` y `NotificadorCorreo`, y el punto de entrada depende de implementaciones concretas. | Sustituir almacenamiento o notificación, o aislar esas dependencias, requiere modificar la lógica de negocio. |
-
-## Plan de trabajo
-
-Se realizará un cambio pequeño por etapa, compilando y verificando la salida después de cada una. En la Parte 2, cada etapa debe conservar exactamente la salida de `salida-esperada.txt`. Se guardará cada etapa en un commit con formato Conventional Commits.
-
-1. [x] **SRP:** separar cálculo de tarifas, pagos y presentación de tiquetes/reportes del servicio coordinador.
-2. [x] **OCP:** introducir contratos y estrategias para identificación, tarifa, cupo y medios de pago, evitando condicionales por tipo.
-3. [x] **LSP:** corregir las abstracciones de vehículos y clientes para que ningún subtipo lance `UnsupportedOperationException` al cumplir su contrato.
-4. [x] **ISP:** dividir las operaciones por capacidades y asignar a cada rol solo las interfaces que necesita.
-5. [x] **DIP:** inyectar dependencias mediante abstracciones y construir las implementaciones concretas en `Main`.
-6. [x] **Extensión de camioneta:** agregar el tipo con cupo 1 y tarifa de $5.000 por hora o fracción; actualizar el escenario y el reporte.
-7. [x] **Extensión de Daviplata:** agregar el pago sin recargo, con referencia `DAVIPLATA-2001` y línea independiente en el cierre de caja.
+| **SRP — Responsabilidad única** | `ParqueaderoService`: `registrarEntrada`, `registrarSalida`, `cerrarCaja`, `generarReporteMensual`, `enviarCorreoPromocional` | La clase gestiona cupos, calcula tarifas, procesa pagos, imprime tiquetes, notifica clientes y genera reportes, además de coordinar el flujo. | Cambiar tarifas, impresión, notificaciones o reportes requiere modificar la misma clase y aumenta el riesgo de afectar otras funciones. |
+| **OCP — Abierto/cerrado** | `ParqueaderoService`: entrada, salida, caja y reporte | Las reglas de vehículos y medios de pago se deciden con condicionales y `switch` sobre tipos y textos concretos. | Agregar un vehículo o un medio de pago obliga a editar las decisiones y acumuladores existentes. |
+| **LSP — Sustitución de Liskov** | `Bicicleta.getPlaca`; `ClienteMensualidad.pagar` | La bicicleta heredaba una operación de placa que no podía cumplir y el cliente mensual lanzaba `UnsupportedOperationException` al pagar. | Usar esos subtipos donde se espera el tipo base podía causar fallos durante la ejecución. |
+| **ISP — Segregación de interfaces** | `OperacionesParqueadero`; `Taquillero` y `Administrador` | La interfaz exigía a ambos roles implementar funciones ajenas; algunos métodos lanzaban excepciones y otros estaban vacíos. | Cambiar una capacidad administrativa podía forzar modificaciones en roles que no la usan. |
+| **DIP — Inversión de dependencias** | `ParqueaderoService` y `Main.main` | El servicio creaba directamente el repositorio y el notificador, y dependía de sus implementaciones concretas. | Cambiar almacenamiento o notificación requería modificar la lógica del servicio. |
 
 ## Cambios realizados
 
-- **SRP — `refactor: separar responsabilidades del parqueadero`:** se extrajeron `CalculadoraTarifa`, `GestorCaja`, `ImpresorTiquetes` y `GeneradorReporteMensual`. `ParqueaderoService` coordina el flujo y delega esas tareas para que modificar tarifas, caja, presentación o reportes no concentre cambios en una sola clase.
-- **OCP — `refactor: extender reglas de vehículos y pagos`:** cada vehículo expone su identificador, cupo y tarifa, y `GestorCaja` registra pagos mediante acciones configuradas en un mapa. El reporte acumula vehículos por tipo. Así nuevas reglas pueden incorporarse sin ampliar los `switch` anteriores.
-- **LSP — `refactor: respetar contratos de vehículos y clientes`:** se quitó `getPlaca()` de `Vehiculo`, ya que no todos los vehículos tienen placa; bicicleta usa el identificador de ficha. `ClienteMensualidad` ya no lanza una excepción en `pagar()` y comunica su modalidad con `isMensualidad()`. Los subtipos pueden usarse sin prometer operaciones que no pueden cumplir.
-- **ISP — `refactor: separar interfaces por capacidad`:** se reemplazó `OperacionesParqueadero` por interfaces pequeñas para registrar vehículos, cerrar caja, generar reportes y enviar promociones. `Taquillero` implementa solo registro, mientras que `Administrador` implementa las capacidades administrativas. Se eliminaron métodos vacíos y excepciones que antes representaban operaciones ajenas a cada rol.
-- **DIP — `refactor: inyectar dependencias del parqueadero`:** el servicio recibe por constructor interfaces para repositorio, notificación, tarifas, caja, tiquetes y reportes; los roles dependen de `ServicioParqueadero`. `Main` arma las implementaciones concretas. Esto permite reemplazar adaptadores sin editar la lógica de negocio y concentra la creación de dependencias en el punto de composición.
-- **Camioneta — `feat: agregar camionetas al parqueadero`:** se agregó `Camioneta` con un cupo y tarifa de $5.000 por hora o fracción. El reporte cuenta camionetas y el escenario registra `JKL321` de Jorge Perez a las 13:00 y su salida a las 15:30.
+| Etapa y commit | Qué cambió | Por qué y resultado |
+|---|---|---|
+| **SRP** — `86d6579` `refactor: separar responsabilidades del parqueadero` | Se extrajeron `CalculadoraTarifa`, `GestorCaja`, `ImpresorTiquetes` y `GeneradorReporteMensual`. | Cada componente se ocupa de una tarea; `ParqueaderoService` coordina el proceso. Esto reduce el alcance de los cambios futuros. |
+| **OCP** — `0bf4cac` `refactor: extender reglas de vehículos y pagos` | Los vehículos proporcionan identificador, cupos y tarifa; el gestor de caja usa procesadores configurados por medio de pago; el reporte cuenta tipos dinámicamente. | Se pueden incorporar reglas sin ampliar las decisiones centralizadas para cada tipo. |
+| **LSP** — `7cb00ea` `refactor: respetar contratos de vehículos y clientes` | Se quitó `getPlaca()` de la clase común `Vehiculo`; bicicletas usan su identificador de ficha. `ClienteMensualidad` informa su modalidad con `isMensualidad()` y no lanza excepciones al pagar. | Los subtipos ya no prometen operaciones que no pueden cumplir. |
+| **ISP** — `e0e1ac5` `refactor: separar interfaces por capacidad` | Se reemplazó `OperacionesParqueadero` por interfaces específicas de registro, caja, reportes y promociones. | `Taquillero` y `Administrador` solo exponen las capacidades que les corresponden; se eliminaron métodos vacíos y excepciones de rol. |
+| **DIP** — `b6ca459` `refactor: inyectar dependencias del parqueadero` | `ParqueaderoService` recibe interfaces para repositorio, notificación, tarifas, caja, tiquetes y reportes. Los roles reciben `ServicioParqueadero`; `Main` construye las implementaciones. | Las dependencias se pueden reemplazar sin cambiar la lógica de negocio. |
+| **Camioneta** — `e60cad3` `feat: agregar camionetas al parqueadero` | Se agregó `Camioneta`, con un cupo y tarifa de $5.000 por hora o fracción; se incorporó `JKL321` y la línea `Camionetas` al reporte. | La salida de 13:00 a 15:30 cobra tres horas: **$15.000**. |
+| **Daviplata** — `ab982e8` `feat: agregar pagos por Daviplata` | Se añadió el pago sin recargo, con consecutivo inicial 2000, y la línea de Daviplata en caja. El procesador devuelve valor y referencia, incluido el recargo de tarjeta; el servicio no decide según el medio de pago. | El primer pago genera `DAVIPLATA-2001`. El escenario de la camioneta queda pagado por Daviplata. |
 
-- **Daviplata — `feat: agregar pagos por Daviplata`:** se añadió un procesador en el mapa de medios de pago, sin recargo y con consecutivo inicial 2000, de modo que el primer pago produce `DAVIPLATA-2001`. El procesador devuelve valor y referencia; `ParqueaderoService` ya no necesita una condición específica para tarjeta. El cierre incluye `Daviplata`, y el escenario paga con este medio la salida de `JKL321`.
+## Verificación
+
+- El código compila con Java 17.
+- La salida base se conservó durante las etapas de refactorización.
+- La salida final incorpora camioneta y Daviplata; el tiquete de `JKL321` muestra **$15.000** y `DAVIPLATA-2001`.
+- El cierre de caja y el reporte muestran ingresos por **$30.654**; el reporte incluye `Camionetas: 1`.
+- No quedan usos de `instanceof` ni `UnsupportedOperationException` en `src`.
+- Las dependencias concretas del servicio se construyen en `Main`.
