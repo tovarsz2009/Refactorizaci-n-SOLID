@@ -22,6 +22,7 @@ public class GeneradorReporteMensual implements ReporteMensual {
         System.out.println("Carros:     " + cantidades.getOrDefault("CARRO", 0));
         System.out.println("Motos:      " + cantidades.getOrDefault("MOTO", 0));
         System.out.println("Bicicletas: " + cantidades.getOrDefault("BICICLETA", 0));
+        System.out.println("Camionetas: " + cantidades.getOrDefault("CAMIONETA", 0));
         System.out.println("Ingresos:   " + String.format(Locale.ROOT, "$%,.0f", ingresos).replace(',', '.'));
         System.out.println("==============================");
         System.out.println();
