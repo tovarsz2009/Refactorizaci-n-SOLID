@@ -3,7 +3,6 @@ package parqueadero.app;
 import java.time.LocalDateTime;
 
 import parqueadero.modelo.Bicicleta;
-import parqueadero.modelo.Camioneta;
 import parqueadero.modelo.Carro;
 import parqueadero.modelo.Cliente;
 import parqueadero.modelo.ClienteMensualidad;
@@ -43,10 +42,6 @@ public class Main {
         taquillero.registrarSalida("B-07", LocalDateTime.of(2026, 11, 27, 12, 0), "TARJETA");
         taquillero.registrarSalida("DEF456", LocalDateTime.of(2026, 11, 27, 17, 0), "EFECTIVO");
         taquillero.registrarSalida("ZZZ000", LocalDateTime.of(2026, 11, 27, 17, 5), "EFECTIVO");
-
-        Cliente jorgePerez = new Cliente("Jorge Perez", null, false);
-        taquillero.registrarEntrada(new Camioneta("JKL321"), jorgePerez, LocalDateTime.of(2026, 11, 27, 13, 0));
-        taquillero.registrarSalida("JKL321", LocalDateTime.of(2026, 11, 27, 15, 30), "DAVIPLATA");
 
         administrador.cerrarCaja();
         administrador.generarReporteMensual();
