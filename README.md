@@ -14,21 +14,21 @@
 
 Se realizará un cambio pequeño por etapa, compilando y verificando la salida después de cada una. En la Parte 2, cada etapa debe conservar exactamente la salida de `salida-esperada.txt`. Se guardará cada etapa en un commit con formato Conventional Commits.
 
-1. **SRP:** separar cálculo de tarifas, pagos y presentación de tiquetes/reportes del servicio coordinador.
-2. **OCP:** introducir contratos y estrategias para identificación, tarifa, cupo y medios de pago, evitando condicionales por tipo.
-3. **LSP:** corregir las abstracciones de vehículos y clientes para que ningún subtipo lance `UnsupportedOperationException` al cumplir su contrato.
-4. **ISP:** dividir las operaciones por capacidades y asignar a cada rol solo las interfaces que necesita.
-5. **DIP:** inyectar dependencias mediante abstracciones y construir las implementaciones concretas en `Main`.
-6. **Extensión de camioneta:** agregar el tipo con cupo 1 y tarifa de $5.000 por hora o fracción; actualizar el escenario y el reporte.
-7. **Extensión de Daviplata:** agregar el pago sin recargo, con referencia `DAVIPLATA-2001` y línea independiente en el cierre de caja.
+1. [x] **SRP:** separar cálculo de tarifas, pagos y presentación de tiquetes/reportes del servicio coordinador.
+2. [x] **OCP:** introducir contratos y estrategias para identificación, tarifa, cupo y medios de pago, evitando condicionales por tipo.
+3. [x] **LSP:** corregir las abstracciones de vehículos y clientes para que ningún subtipo lance `UnsupportedOperationException` al cumplir su contrato.
+4. [x] **ISP:** dividir las operaciones por capacidades y asignar a cada rol solo las interfaces que necesita.
+5. [x] **DIP:** inyectar dependencias mediante abstracciones y construir las implementaciones concretas en `Main`.
+6. [x] **Extensión de camioneta:** agregar el tipo con cupo 1 y tarifa de $5.000 por hora o fracción; actualizar el escenario y el reporte.
+7. [x] **Extensión de Daviplata:** agregar el pago sin recargo, con referencia `DAVIPLATA-2001` y línea independiente en el cierre de caja.
 
 ## Cambios realizados
 
 - **SRP — `refactor: separar responsabilidades del parqueadero`:** se extrajeron `CalculadoraTarifa`, `GestorCaja`, `ImpresorTiquetes` y `GeneradorReporteMensual`. `ParqueaderoService` coordina el flujo y delega esas tareas para que modificar tarifas, caja, presentación o reportes no concentre cambios en una sola clase.
 - **OCP — `refactor: extender reglas de vehículos y pagos`:** cada vehículo expone su identificador, cupo y tarifa, y `GestorCaja` registra pagos mediante acciones configuradas en un mapa. El reporte acumula vehículos por tipo. Así nuevas reglas pueden incorporarse sin ampliar los `switch` anteriores.
-- **LSP — `refactor: respetar contratos de vehículos y clientes` (etapa actual):** se quitó `getPlaca()` de `Vehiculo`, ya que no todos los vehículos tienen placa; bicicleta usa el identificador de ficha. `ClienteMensualidad` ya no lanza una excepción en `pagar()` y comunica su modalidad con `isMensualidad()`. Los subtipos pueden usarse sin prometer operaciones que no pueden cumplir.
+- **LSP — `refactor: respetar contratos de vehículos y clientes`:** se quitó `getPlaca()` de `Vehiculo`, ya que no todos los vehículos tienen placa; bicicleta usa el identificador de ficha. `ClienteMensualidad` ya no lanza una excepción en `pagar()` y comunica su modalidad con `isMensualidad()`. Los subtipos pueden usarse sin prometer operaciones que no pueden cumplir.
 - **ISP — `refactor: separar interfaces por capacidad`:** se reemplazó `OperacionesParqueadero` por interfaces pequeñas para registrar vehículos, cerrar caja, generar reportes y enviar promociones. `Taquillero` implementa solo registro, mientras que `Administrador` implementa las capacidades administrativas. Se eliminaron métodos vacíos y excepciones que antes representaban operaciones ajenas a cada rol.
+- **DIP — `refactor: inyectar dependencias del parqueadero`:** el servicio recibe por constructor interfaces para repositorio, notificación, tarifas, caja, tiquetes y reportes; los roles dependen de `ServicioParqueadero`. `Main` arma las implementaciones concretas. Esto permite reemplazar adaptadores sin editar la lógica de negocio y concentra la creación de dependencias en el punto de composición.
+- **Camioneta — `feat: agregar camionetas al parqueadero`:** se agregó `Camioneta` con un cupo y tarifa de $5.000 por hora o fracción. El reporte cuenta camionetas y el escenario registra `JKL321` de Jorge Perez a las 13:00 y su salida a las 15:30.
 
-- **DIP — `refactor: inyectar dependencias del parqueadero` (etapa actual):** el servicio recibe por constructor interfaces para repositorio, notificación, tarifas, caja, tiquetes y reportes; los roles dependen de `ServicioParqueadero`. `Main` arma las implementaciones concretas. Esto permite reemplazar adaptadores sin editar la lógica de negocio y concentra la creación de dependencias en el punto de composición.
-
-- **Camioneta — `feat: agregar camionetas al parqueadero` (etapa actual):** se agregó `Camioneta` con un cupo y tarifa de $5.000 por hora o fracción. El reporte cuenta camionetas y el escenario registra `JKL321` de Jorge Perez a las 13:00 y su salida a las 15:30. En esta etapa de vehículo se usa efectivo; la fase Daviplata actualizará el medio de pago exigido por el escenario final.
+- **Daviplata — `feat: agregar pagos por Daviplata`:** se añadió un procesador en el mapa de medios de pago, sin recargo y con consecutivo inicial 2000, de modo que el primer pago produce `DAVIPLATA-2001`. El procesador devuelve valor y referencia; `ParqueaderoService` ya no necesita una condición específica para tarjeta. El cierre incluye `Daviplata`, y el escenario paga con este medio la salida de `JKL321`.

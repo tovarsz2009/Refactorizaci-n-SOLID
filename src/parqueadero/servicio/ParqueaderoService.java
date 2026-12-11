@@ -61,17 +61,15 @@ public class ParqueaderoService implements ServicioParqueadero {
         long horas = calculadoraTarifa.calcularHoras(registro.horaEntrada, hora);
         boolean mensualidad = registro.cliente.isMensualidad();
         double valor = calculadoraTarifa.calcularValor(registro.tarifaPorHora, horas, registro.cliente, mensualidad);
-        if (medioPago.equals("TARJETA")) {
-            valor += valor * 0.03;
-        }
-
-        String referencia = gestorCaja.registrarPago(medioPago, valor);
-        if (referencia == null) {
+        ResultadoPago resultadoPago = gestorCaja.registrarPago(medioPago, valor);
+        if (resultadoPago == null) {
             System.out.println("Medio de pago no valido: " + medioPago);
             System.out.println();
             return;
         }
 
+        valor = resultadoPago.getValor();
+        String referencia = resultadoPago.getReferencia();
         if (!mensualidad) {
             registro.cliente.pagar(valor);
         }

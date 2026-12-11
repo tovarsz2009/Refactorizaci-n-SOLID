@@ -46,7 +46,7 @@ public class Main {
 
         Cliente jorgePerez = new Cliente("Jorge Perez", null, false);
         taquillero.registrarEntrada(new Camioneta("JKL321"), jorgePerez, LocalDateTime.of(2026, 11, 27, 13, 0));
-        taquillero.registrarSalida("JKL321", LocalDateTime.of(2026, 11, 27, 15, 30), "EFECTIVO");
+        taquillero.registrarSalida("JKL321", LocalDateTime.of(2026, 11, 27, 15, 30), "DAVIPLATA");
 
         administrador.cerrarCaja();
         administrador.generarReporteMensual();
